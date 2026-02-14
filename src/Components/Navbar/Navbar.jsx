@@ -12,11 +12,24 @@ const Navbar = () => {
   const openMenu = () => setIsOpen(true)
   const closeMenu = () => setIsOpen(false)
 
+  // prevent body scroll while mobile menu is open
+  React.useEffect(() => {
+    const prev = document.body.style.overflow
+    document.body.style.overflow = isOpen ? 'hidden' : ''
+    return () => { document.body.style.overflow = prev }
+  }, [isOpen])
+
   return (
     <div className="navbar">
 
         <img src={logo} alt="" width={200} />
-        <img className="nav-mob-open" src={menu_open} alt="nav-mob-open" onClick={openMenu} />
+        {/* show open icon when closed, close icon when open */}
+        {!isOpen && (
+          <img className="nav-mob-open" src={menu_open} alt="nav-mob-open" onClick={openMenu} />
+        )}
+        {isOpen && (
+          <img className="nav-mob-close" src={menu_close} alt="nav-mob-close" onClick={closeMenu} />
+        )}
         <ul className={`nav-menu ${isOpen ? 'open' : ''}`}>
             <li> <AnchorLink className='anchor-link' offset={50} href='#home'><p onClick={()=>{setMenu("home"); closeMenu();}}>Home</p></AnchorLink>{menu === "home"? <img src={underline} alt=''/> : <></>}</li>
             <li> <AnchorLink className='anchor-link' offset={50} href='#about'><p onClick={()=>{setMenu("about"); closeMenu();}}>About me</p></AnchorLink>{menu === "about"? <img src={underline} alt=''/> : <></>}</li>
@@ -29,6 +42,8 @@ const Navbar = () => {
             connect with me
             </AnchorLink>
         </div>
+        {/* overlay to dim background and allow clicking to close menu on mobile */}
+        {isOpen && <div className="nav-overlay" onClick={closeMenu} />}
       
     </div>
   )
